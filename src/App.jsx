@@ -40,18 +40,30 @@ const FOTOS = {
 
 const INVITADOS_POR_DEFECTO = 1
 
-function useGuestCount() {
-  const [guestCount, setGuestCount] = useState(INVITADOS_POR_DEFECTO)
+const TANDAS = {
+  1: { limite: '2026-12-15', texto: '15 de diciembre' },
+  2: { limite: '2027-01-20', texto: '20 de enero' }, // ejemplo
+}
+const TANDA_POR_DEFECTO = 1
+
+function hoyElSalvador() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/El_Salvador' })
+}
+
+function useInviteParams() {
+  const [data, setData] = useState({ guestCount: INVITADOS_POR_DEFECTO, tanda: TANDA_POR_DEFECTO })
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const value = parseInt(params.get('guests'), 10)
-    if (value === 1 || value === 2) {
-      setGuestCount(value)
-    }
+    const q = new URLSearchParams(window.location.search)
+    const g = parseInt(q.get('guests'), 10)
+    const t = parseInt(q.get('tnd'), 10)
+    setData({
+      guestCount: g === 1 || g === 2 ? g : INVITADOS_POR_DEFECTO,
+      tanda: TANDAS[t] ? t : TANDA_POR_DEFECTO,
+    })
   }, [])
 
-  return guestCount
+  return data
 }
 
 function GiftSection() {
@@ -82,7 +94,9 @@ export default function App() {
   const [giftRef, giftInView] = useInView()
 const [giftAnimate, setGiftAnimate] = useState(false)
   const [opened, setOpened] = useState(false)
-  const guestCount = useGuestCount()
+  const { guestCount, tanda } = useInviteParams()
+const cierre = TANDAS[tanda]
+const cerrado = hoyElSalvador() > cierre.limite
 
   useEffect(() => {
   if (giftInView && !giftAnimate) {
@@ -392,10 +406,12 @@ function getMapUrl(coords) {
                   <h3 className="serif" style={{ margin: '0 0 4px', textAlign: 'center', fontFamily: '"Cormorant Upright", serif', fontSize: '22px', color: '#C35E67' }}>
                     Confirma tu asistencia
                   </h3>
-                  <p style={{ fontFamily: '"Cormorant Upright", serif', fontSize: '19px', color: '#785353', textAlign: 'center', margin: '0 0 1.25rem', fontWeight:'bold' }}>
-                    Por favor confirma antes del <br/>{EVENTO.fechaLimiteRsvp}
-                  </p>
-                  <RsvpForm guestCount={guestCount} />
+                  <p style={{ fontSize: '13px', color: '#5f5e5a', textAlign: 'center', margin: '0 0 1.25rem' }}>
+  {cerrado
+    ? `El plazo para confirmar finalizó el ${cierre.texto}`
+    : `Por favor confirma antes del ${cierre.texto}`}
+</p>
+<RsvpForm guestCount={guestCount} tanda={tanda} cerrado={cerrado} />
                 </div>
               </Reveal>
             </div>

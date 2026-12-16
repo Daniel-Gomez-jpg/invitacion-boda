@@ -7,7 +7,7 @@ function primerNombre(nombre) {
   return primero.charAt(0).toUpperCase() + primero.slice(1).toLowerCase()
 }
 
-export default function RsvpForm({ guestCount = 1 }) {
+export default function RsvpForm({ guestCount = 1, tanda = 1, cerrado = false }) {
   const [status, setStatus] = useState('idle') // idle | loading | ok | duplicate | error
   const [data, setData] = useState({
     name: '',
@@ -24,9 +24,8 @@ export default function RsvpForm({ guestCount = 1 }) {
   setStatus('loading')
 
   try {
-    // Si no asiste, el acompañante también es "no" automáticamente
-    const companion = data.attend !== 'si' 
-      ? 'no' 
+    const companion = data.attend !== 'si'
+      ? 'no'
       : guestCount === 2 ? data.bringsCompanion : 'N/A'
 
     const params = new URLSearchParams({
@@ -35,11 +34,16 @@ export default function RsvpForm({ guestCount = 1 }) {
       attend: data.attend,
       companion,
       guestCount,
+      tanda,
     })
 
     const response = await fetch(`${APPS_SCRIPT_URL}?${params.toString()}`)
     const result = await response.json()
-    setStatus(result.status === 'duplicate' ? 'duplicate' : 'ok')
+
+    if (result.status === 'closed') setStatus('closed')
+    else if (result.status === 'duplicate') setStatus('duplicate')
+    else if (result.status === 'ok') setStatus('ok')
+    else setStatus('error')
 
   } catch (err) {
     setStatus('error')
@@ -107,6 +111,18 @@ export default function RsvpForm({ guestCount = 1 }) {
       </div>
     )
   }
+
+  if (cerrado || status === 'closed') {
+  return (
+    <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
+      <div style={{ fontSize: '28px' }}>🔒</div>
+      <p style={{ fontWeight: 500, margin: '8px 0 4px' }}>El plazo para confirmar ya finalizó</p>
+      <p style={{ fontSize: '13px', color: '#5f5e5a', margin: 0 }}>
+        Si aún deseas acompañarnos, por favor comunícate directamente con los novios.
+      </p>
+    </div>
+  )
+}
 
   return (
     <form onSubmit={handleSubmit}>
