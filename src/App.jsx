@@ -42,7 +42,7 @@ const INVITADOS_POR_DEFECTO = 1
 
 const TANDAS = {
   1: { limite: '2026-12-15', texto: '15 de diciembre' },
-  2: { limite: '2027-01-20', texto: '20 de enero' }, // ejemplo
+  2: { limite: '2026-12-30', texto: '30 de Diciembre' }, 
 }
 const TANDA_POR_DEFECTO = 1
 
